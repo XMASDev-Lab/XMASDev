@@ -21,7 +21,7 @@ function carica() {
 }
 
 function punteggio(gesti) {
-  return gesti.marachella - gesti.buona;
+  return gesti.buona - gesti.marachella;
 }
 
 function aggiorna() {
