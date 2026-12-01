@@ -13,8 +13,18 @@ if (!$report) { throw 'La segnalazione è vuota.' }
 function Invoke-Agente($profilo, $istruzioni, $schema) {
     $PSNativeCommandUseErrorActionPreference = $false
     $prompt = "$istruzioni Restituisci un solo oggetto JSON valido conforme a questo schema: $schema"
-    $json = (copilot --agent $profilo -p $prompt --allow-tool read --no-ask-user --silent --no-color | Out-String).Trim()
-    if ($LASTEXITCODE) { throw "GitHub Copilot CLI: errore $LASTEXITCODE. Verifica l'accesso a Copilot." }
+    Push-Location (Split-Path $PSScriptRoot -Parent)
+    try {
+        $eventi = copilot --agent $profilo -p $prompt --allow-tool read --no-ask-user --output-format json --no-color
+        if ($LASTEXITCODE) { throw "GitHub Copilot CLI: errore $LASTEXITCODE. Verifica l'accesso a Copilot." }
+    } finally { Pop-Location }
+    $messaggi = foreach ($riga in $eventi) {
+        $evento = $riga | ConvertFrom-Json -AsHashtable
+        if ($evento.type -eq 'assistant.message' -and $evento.data.content) { $evento.data.content }
+    }
+    $json = @($messaggi)[-1]
+    if ([string]::IsNullOrWhiteSpace($json)) { throw 'Risposta del modello assente. Nessun ticket creato.' }
+    $json = $json.Trim() -replace '(?s)^\x60{3}(?:json)?\s*(.*?)\s*\x60{3}$','$1'
     if (-not (Test-Json -Json $json -Schema $schema -ErrorAction SilentlyContinue)) {
         throw 'Risposta del modello non conforme. Nessun ticket creato.'
     }

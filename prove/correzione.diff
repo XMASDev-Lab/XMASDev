@@ -1,0 +1,13 @@
+diff --git a/registro.js b/registro.js
+index 0c26921..b999f93 100644
+--- a/registro.js
++++ b/registro.js
+@@ -27,7 +27,7 @@ function salva() {
+ }
+ function listaPer(numeroAzioni) {
+   // La versione iniziale riproduce il difetto di classificazione dello speech.
+-  if (corretta) return numeroAzioni > 0 ? "cattivi" : "buoni";
++  if (corretta) return numeroAzioni > 0 ? "buoni" : "cattivi";
+   return numeroAzioni > 0 ? "cattivi" : "buoni";
+ }
+ function voce(testo) {
