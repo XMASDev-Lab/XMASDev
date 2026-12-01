@@ -35,3 +35,5 @@ small{font: .88rem/1.4 ui-monospace,monospace}
 footer{padding-inline:0;justify-content:space-between}
 #reset{background:transparent;text-decoration:underline;color:#45594b;padding:6px;white-space:nowrap}
 @media(max-width:600px){.stamp{right:7%;top:32%}.lists{gap:8px}.controls>label,fieldset{width:100%}.controls>button{width:100%}footer{align-items:flex-start;flex-direction:column}li{gap:3px;flex-wrap:wrap}}
+button:disabled,button:disabled:hover{background:#68776e;color:white;cursor:default}
+.materiali{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:24px;padding-top:16px;border-top:1px solid #bec5b9}.materiali a{color:#204f3d}

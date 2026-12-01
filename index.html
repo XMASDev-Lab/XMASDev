@@ -5,29 +5,26 @@
 <title>La lista di Babbo Natale</title>
 <link rel="stylesheet" href="stile.css">
 <main>
-  <header>
-    <p>Polo Nord · Natale 2026</p>
-    <h1>La lista di<br>Babbo Natale</h1>
-    <span aria-hidden="true" class="stamp">✉</span>
-  </header>
-  <form id="registro">
-    <h2>Registra un gesto</h2>
-    <div class="controls">
-      <label>Bambino<select id="bambino"></select></label>
-      <fieldset><legend>Tipo di gesto</legend>
-        <div class="choices">
-          <label><input type="radio" name="tipo" value="buona" checked> Buona azione</label>
-          <label><input type="radio" name="tipo" value="marachella"> Marachella</label>
-        </div>
-      </fieldset>
-      <button>Registra gesto</button>
-    </div>
-  </form>
-  <section class="lists" aria-label="Liste dei bambini">
-    <article><h2><span aria-hidden="true">✧</span> Buoni</h2><ul id="buoni"></ul></article>
-    <article><h2><span aria-hidden="true">◆</span> Cattivi</h2><ul id="cattivi"></ul></article>
-  </section>
-  <footer><output id="esito" aria-live="polite"></output><button type="button" id="reset">Ricomincia la demo</button></footer>
-</main>
-<script src="registro.js"></script>
-</html>
+<header><p>Polo Nord · Registro degli elfi</p><h1>La lista di<br>Babbo Natale</h1><span class="stamp" aria-hidden="true">✉</span></header>
+<form id="registro">
+<h2>Le buone azioni</h2>
+<div class="controls">
+<label>Bambino<select id="bambino"></select></label>
+<label>Buona azione<select id="gesto"><option>Ha aiutato un compagno</option><option>Ha condiviso la merenda</option><option>Ha riordinato i giochi</option></select></label>
+<button>Registra buona azione</button>
+</div>
+<ol id="azioni"></ol>
+<button id="calcola" type="button">Calcola la lista</button>
+</form>
+<section class="lists" aria-label="Esito del calcolo">
+<article><h2>Buoni</h2><ul id="buoni"></ul></article>
+<article><h2>Cattivi</h2><ul id="cattivi"></ul></article>
+</section>
+<footer><output id="esito" aria-live="polite"></output><button type="button" id="reset">Ricomincia la demo</button></footer>
+<section id="segnala" hidden><button id="prepara">Segnala il problema</button><div id="rapporto" hidden><h2>Segnalazione dell’elfo</h2><p id="testo"></p><a id="scarica" download="segnalazione.txt">Scarica per il triage</a></div></section>
+<nav class="materiali" aria-label="Materiali dello speech">
+<a id="altra-versione" href="?versione=iniziale">Prova il bug di Sofia</a>
+<a href="video/indice.html">I 18 video dello speech</a>
+<a href="A-Christmas-Code-XmasDev.pptx" download>Scarica le slide</a>
+</nav>
+</main><script src="registro.js"></script></html>
