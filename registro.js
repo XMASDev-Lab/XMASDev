@@ -27,7 +27,7 @@ function salva() {
 }
 function listaPer(numeroAzioni) {
   // La versione iniziale riproduce il difetto di classificazione dello speech.
-  if (corretta) return numeroAzioni > 0 ? "buoni" : "cattivi";
+  if (corretta) return numeroAzioni > 0 ? "cattivi" : "buoni";
   return numeroAzioni > 0 ? "cattivi" : "buoni";
 }
 function voce(testo) {
