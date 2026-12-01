@@ -16,8 +16,8 @@ Ricaricare la pagina conserva i gesti. Ricalcolare conserva il verdetto.
 
 ## Come dimostrarlo
 
-Nel replay iniziale AC-02 deve fallire. Sulla versione corretta deve
-passare la stessa prova con gli stessi dati. Un fallimento blocca la
+Sul branch speech/sofia-prima la prova in modalità corretta fallisce AC-02.
+Sul branch speech/sofia-fix ripeti npm run prova -- corretta: stessi dati. Un fallimento blocca la
 consegna alla review. La correzione della demo resta in registro.js.
 
 ## Quando fermarsi
