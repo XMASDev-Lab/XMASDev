@@ -9,8 +9,8 @@
 <form id="registro">
 <h2>Le buone azioni</h2>
 <div class="controls">
-<label>Bambino<select id="bambino"></select></label>
-<label>Buona azione<select id="gesto"><option>Ha aiutato un compagno</option><option>Ha condiviso la merenda</option><option>Ha riordinato i giochi</option></select></label>
+<label>Nome<input id="bambino" type="text" value="Aurora" required></label>
+<label>Quale buona azione ha fatto?<input id="gesto" type="text" placeholder="Scrivi un gesto" required></label>
 <button>Registra buona azione</button>
 </div>
 <ol id="azioni"></ol>
@@ -23,7 +23,7 @@
 <footer><output id="esito" aria-live="polite"></output><button type="button" id="reset">Ricomincia la demo</button></footer>
 <section id="segnala" hidden><button id="prepara">Segnala il problema</button><div id="rapporto" hidden><h2>Segnalazione dell’elfo</h2><p id="testo"></p><a id="scarica" download="segnalazione.txt">Scarica per il triage</a></div></section>
 <nav class="materiali" aria-label="Materiali dello speech">
-<a id="altra-versione" href="?versione=iniziale">Prova il bug di Sofia</a>
+<a id="altra-versione" href="?versione=iniziale">Prova il bug di Aurora</a>
 <a href="video/indice.html">I 18 video dello speech</a>
 <a href="A-Christmas-Code-XmasDev.pptx" download>Scarica le slide</a>
 <a href="https://github.com/XMASDev-Lab/XMASDev/blob/main/ARCHITETTURA.md">Architettura e agenti Copilot</a>

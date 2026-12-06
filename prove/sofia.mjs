@@ -10,7 +10,7 @@ try {
   await page.goto(url.href);
   await page.locator('#reset').click();
   for (const gesto of ['Ha aiutato un compagno','Ha condiviso la merenda']) {
-    await page.locator('#gesto').selectOption({label:gesto});
+    await page.locator('#gesto').fill(gesto);
     await page.getByRole('button',{name:'Registra buona azione'}).click();
   }
   assert.equal(await page.locator('#azioni li').count(),2);
@@ -21,7 +21,7 @@ try {
     const buoni = await page.locator('#buoni li').allTextContents();
     const cattivi = await page.locator('#cattivi li').allTextContents();
     console.log('Liste osservate', {buoni,cattivi});
-    assert.deepEqual(buoni,['Sofia · 2 buone azioni'],'AC-02 · Sofia attesa tra i buoni');
+    assert.deepEqual(buoni,['Aurora · 2 buone azioni'],'AC-02 · Aurora attesa tra i buoni');
     assert.deepEqual(cattivi,['Lista vuota']);
     if (tentativo === 0) {
       await page.reload();
@@ -29,5 +29,5 @@ try {
       await page.locator('#calcola').click();
     }
   }
-  console.log('AC-02 PASS · Sofia tra i buoni. AC-03 PASS · Altri bambini fuori, gesti conservati.');
+  console.log('AC-02 PASS · Aurora tra i buoni. AC-03 PASS · Altri bambini fuori, gesti conservati.');
 } finally { await browser.close(); }
