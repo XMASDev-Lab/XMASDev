@@ -2,9 +2,10 @@
   "name": "xmasdev-prova-sofia",
   "private": true,
   "scripts": {
-    "prova": "node prove/sofia.mjs"
+    "prova": "node prove/aurora.mjs"
   },
   "devDependencies": {
     "playwright": "1.56.1"
   }
 }
+

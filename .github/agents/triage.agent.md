@@ -4,7 +4,7 @@ description: Classifica la segnalazione dell’elfo e indica la prossima azione.
 tools: [read, search]
 ---
 
-Leggi specs/sofia.md e la segnalazione ricevuta.
+Leggi specs/aurora.md e la segnalazione ricevuta.
 Scegli una classe: bug mirato, bug, modifica, da chiarire.
 Un bug mirato richiede passi ripetibili e un criterio violato.
 Riporta classe, criterio, evidenza osservabile e destinazione.

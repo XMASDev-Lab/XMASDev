@@ -36,11 +36,6 @@ function salva() {
   try { localStorage.setItem(chiave, JSON.stringify(dati)); }
   catch { $("esito").textContent += " Dati disponibili solo in questa sessione."; }
 }
-function listaPer(numeroAzioni) {
-  // La versione iniziale riproduce il difetto di classificazione dello speech.
-  if (corretta) return numeroAzioni > 0 ? "buoni" : "cattivi";
-  return numeroAzioni > 0 ? "cattivi" : "buoni";
-}
 function voce(testo) {
   const li = document.createElement("li");
   li.textContent = testo;
@@ -55,12 +50,12 @@ function mostra() {
   $("azioni").replaceChildren(azioni);
   if (!gesti.length) $("azioni").append(voce("Nessuna buona azione registrata."));
   for (const lista of ["buoni","cattivi"]) {
-    const righe = valutato ? nomi.filter(n => dati[n].length && listaPer(dati[n].length) === lista)
+    const righe = valutato ? nomi.filter(n => dati[n].length && listaPer(dati[n].length, corretta) === lista)
       .map(n => voce(n + " · " + dati[n].length + (dati[n].length === 1 ? " buona azione" : " buone azioni"))) : [];
     $(lista).replaceChildren(...(righe.length ? righe : [voce(valutato ? "Lista vuota" : "In attesa del calcolo")]));
   }
   $("calcola").disabled = !nomi.some(n => dati[n].length);
-  $("segnala").hidden = !valutato || !gesti.length || listaPer(dati[nome].length) !== "cattivi";
+  $("segnala").hidden = !valutato || !gesti.length || listaPer(dati[nome].length, corretta) !== "cattivi";
   $("rapporto").hidden = true;
 }
 for (const id of ["gesto", "bambino"]) {
