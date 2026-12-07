@@ -4,6 +4,7 @@ const $ = id => document.getElementById(id);
 let dati = caricaPrecedente();
 let valutato = false;
 let urlReport;
+let gestiNelRapporto;
 const modificheInAttesa = [];
 
 function leggi(chiaveRegistro) {
@@ -32,25 +33,39 @@ function caricaPrecedente() {
   }
   return registro;
 }
-const archivio = new Promise((resolve, reject) => {
-  const apertura = indexedDB.open("xmasdev.registri", 1);
+let database;
+const archivio = new Promise(resolve => {
+  const scadenza = setTimeout(() => resolve(null), 3000);
+  let apertura;
+  try {
+    apertura = indexedDB.open("xmasdev.registri", 1);
+  } catch {
+    clearTimeout(scadenza);
+    resolve(null);
+    return;
+  }
   apertura.onupgradeneeded = () => apertura.result.createObjectStore("registri");
   apertura.onsuccess = () => {
     const db = apertura.result;
+    clearTimeout(scadenza);
+    database = db;
     db.onversionchange = () => db.close();
     resolve(db);
   };
-  apertura.onerror = () => reject(apertura.error);
-}).catch(() => null);
+  apertura.onerror = () => {
+    clearTimeout(scadenza);
+    resolve(null);
+  };
+});
 let canale;
 try { canale = new BroadcastChannel(chiave); } catch { /* Il ritorno alla pagina rilegge comunque il registro. */ }
 let coda = Promise.resolve();
 
 function sincronizza(modifica) {
   // Una transazione readwrite serializza lettura e scrittura anche fra schede.
-  // La coda conserva l�ordine dei clic anche quando il browser nega lo storage.
+  // La coda conserva l’ordine dei clic anche quando il browser nega lo storage.
   coda = coda.then(async () => {
-    const db = await archivio;
+    const db = database ?? await archivio;
     try {
       if (!db) throw new Error("Archivio non disponibile");
       const aggiornati = await new Promise((resolve, reject) => {
@@ -72,7 +87,7 @@ function sincronizza(modifica) {
       dati = aggiornati;
       if (modifica) {
         modificheInAttesa.length = 0;
-        try { canale?.postMessage("aggiornato"); } catch { /* Il salvataggio � gi� confermato. */ }
+        try { canale?.postMessage("aggiornato"); } catch { /* Il salvataggio è già confermato. */ }
       }
     } catch {
       if (modifica) {
@@ -115,7 +130,12 @@ function mostra() {
   }
   $("calcola").disabled = !nomi.some(n => dati[n].length);
   $("segnala").hidden = !valutato || !gesti.length || listaPer(dati[nome].length, corretta) !== "cattivi";
-  $("rapporto").hidden = true;
+  if (urlReport && ($("segnala").hidden || gestiNelRapporto !== JSON.stringify([nome, gesti]))) {
+    $("rapporto").hidden = true;
+    URL.revokeObjectURL(urlReport);
+    urlReport = null;
+    $("scarica").removeAttribute("href");
+  }
 }
 for (const id of ["gesto", "bambino"]) {
   $(id).addEventListener("input", () => $(id).setCustomValidity(""));
@@ -159,6 +179,7 @@ $("reset").onclick = async () => {
 };
 $("prepara").onclick = () => {
   const n = $("bambino").value.trim();
+  gestiNelRapporto = JSON.stringify([n, dati[n]]);
   const report = "Ho registrato solo buone azioni per " + n + ": " + dati[n].join(", ") +
     ". Ho premuto «Calcola la lista». " + n + " compare tra i cattivi. Mi aspettavo il nome nella lista dei buoni.\n\nL’elfo del registro";
   $("testo").textContent = report;
