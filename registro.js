@@ -1,5 +1,5 @@
-const corretta = new URLSearchParams(location.search).get("versione") !== "iniziale";
-const chiave = "xmasdev.buone-azioni.v3";
+const corretta = document.documentElement.dataset.versione === "corretta";
+const chiave = corretta ? "xmasdev.buone-azioni.v3" : "xmasdev.prova-sala.v1";
 const $ = id => document.getElementById(id);
 let dati = carica();
 let valutato = false;
@@ -12,7 +12,7 @@ function leggi(chiaveRegistro) {
 }
 function carica() {
   const attuali = leggi(chiave);
-  const precedenti = attuali ?? leggi("xmasdev.buone-azioni.v2");
+  const precedenti = attuali ?? (corretta ? leggi("xmasdev.buone-azioni.v2") : null);
   const registro = Object.create(null);
   if (precedenti && typeof precedenti === "object" && !Array.isArray(precedenti)) {
     for (const [nome, gesti] of Object.entries(precedenti)) {
@@ -21,7 +21,7 @@ function carica() {
         registro[chi] = (registro[chi] ?? []).concat(gesti);
       }
     }
-  } else {
+  } else if (corretta) {
     const vecchi = leggi("xmasdev.lista-natale.v1");
     for (const nome of ["Sofia", "Emma", "Tommaso"]) {
       const n = vecchi?.[nome]?.buona;
@@ -35,11 +35,6 @@ function carica() {
 function salva() {
   try { localStorage.setItem(chiave, JSON.stringify(dati)); }
   catch { $("esito").textContent += " Dati disponibili solo in questa sessione."; }
-}
-function listaPer(numeroAzioni) {
-  // La versione iniziale riproduce il difetto di classificazione dello speech.
-  if (corretta) return numeroAzioni > 0 ? "buoni" : "cattivi";
-  return numeroAzioni > 0 ? "cattivi" : "buoni";
 }
 function voce(testo) {
   const li = document.createElement("li");
@@ -55,12 +50,12 @@ function mostra() {
   $("azioni").replaceChildren(azioni);
   if (!gesti.length) $("azioni").append(voce("Nessuna buona azione registrata."));
   for (const lista of ["buoni","cattivi"]) {
-    const righe = valutato ? nomi.filter(n => dati[n].length && listaPer(dati[n].length) === lista)
+    const righe = valutato ? nomi.filter(n => dati[n].length && listaPer(dati[n].length, corretta) === lista)
       .map(n => voce(n + " · " + dati[n].length + (dati[n].length === 1 ? " buona azione" : " buone azioni"))) : [];
     $(lista).replaceChildren(...(righe.length ? righe : [voce(valutato ? "Lista vuota" : "In attesa del calcolo")]));
   }
   $("calcola").disabled = !nomi.some(n => dati[n].length);
-  $("segnala").hidden = !valutato || !gesti.length || listaPer(dati[nome].length) !== "cattivi";
+  $("segnala").hidden = !valutato || !gesti.length || listaPer(dati[nome].length, corretta) !== "cattivi";
   $("rapporto").hidden = true;
 }
 for (const id of ["gesto", "bambino"]) {
@@ -87,6 +82,7 @@ $("registro").onsubmit = e => {
 };
 $("calcola").onclick = () => { valutato = true; $("esito").textContent = "Calcolo completato."; mostra(); };
 $("reset").onclick = () => {
+  if (corretta && Object.keys(dati).length && !confirm("Vuoi cancellare le buone azioni salvate su questo dispositivo?")) return;
   dati = Object.create(null); valutato = false; $("registro").reset();
   $("gesto").setCustomValidity(""); $("bambino").setCustomValidity("");
   $("esito").textContent = "Registro ripristinato."; salva(); mostra();
@@ -101,9 +97,3 @@ $("prepara").onclick = () => {
   $("scarica").href = urlReport; $("rapporto").hidden = false;
 };
 mostra();
-if (!corretta) {
-  const link = document.getElementById("altra-versione");
-  link.href = "?versione=corretta";
-  link.textContent = "Prova la versione corretta";
-  document.querySelector("header p").textContent += " · Versione con il bug";
-}

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="it" data-versione="corretta">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La lista di Babbo Natale</title>
+<link rel="stylesheet" href="../stile.css">
+<main>
+<header><p>Polo Nord · Registro degli elfi</p><h1>La lista di<br>Babbo Natale</h1><span class="stamp" aria-hidden="true">✉</span></header>
+<form id="registro">
+<h2>Le buone azioni</h2>
+<div class="controls">
+<label>Nome<input id="bambino" type="text" placeholder="Scrivi un nome" required></label>
+<label>Quale buona azione ha fatto?<input id="gesto" type="text" placeholder="Scrivi un gesto" required></label>
+<button>Registra buona azione</button>
+</div>
+<ol id="azioni"></ol>
+<button id="calcola" type="button">Calcola la lista</button>
+</form>
+<section class="lists" aria-label="Esito del calcolo">
+<article><h2>Buoni</h2><ul id="buoni"></ul></article>
+<article><h2>Cattivi</h2><ul id="cattivi"></ul></article>
+</section>
+<footer><output id="esito" aria-live="polite"></output><button type="button" id="reset">Azzera il registro</button></footer>
+<section id="segnala" hidden><button id="prepara">Segnala il problema</button><div id="rapporto" hidden><h2>Segnalazione dell’elfo</h2><p id="testo"></p><a id="scarica" download="segnalazione.txt">Scarica per il triage</a></div></section>
+</main><script src="../classificatore.js"></script><script src="../registro.js"></script></html>
