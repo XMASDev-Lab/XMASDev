@@ -40,3 +40,5 @@ button:disabled,button:disabled:hover{background:#68776e;color:white;cursor:defa
 
 li, #testo { overflow-wrap: anywhere; }
 @media (max-width: 600px) { .controls > label { flex: 1 1 100%; } }
+
+@media (max-width: 380px) { .lists { grid-template-columns: 1fr; } }

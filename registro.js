@@ -1,24 +1,24 @@
 const corretta = document.documentElement.dataset.versione === "corretta";
 const chiave = corretta ? "xmasdev.buone-azioni.v3" : "xmasdev.prova-sala.v1";
 const $ = id => document.getElementById(id);
-let dati = carica();
+let dati = caricaPrecedente();
 let valutato = false;
 let urlReport;
+const modificheInAttesa = [];
 
 function leggi(chiaveRegistro) {
   try {
     return JSON.parse(localStorage.getItem(chiaveRegistro));
   } catch { return null; }
 }
-function carica() {
+function caricaPrecedente() {
   const attuali = leggi(chiave);
   const precedenti = attuali ?? (corretta ? leggi("xmasdev.buone-azioni.v2") : null);
   const registro = Object.create(null);
   if (precedenti && typeof precedenti === "object" && !Array.isArray(precedenti)) {
     for (const [nome, gesti] of Object.entries(precedenti)) {
       if (Array.isArray(gesti) && gesti.every(g => typeof g === "string")) {
-        const chi = !attuali && nome === "Sofia" ? "Aurora" : nome;
-        registro[chi] = (registro[chi] ?? []).concat(gesti);
+        registro[nome] = gesti;
       }
     }
   } else if (corretta) {
@@ -32,10 +32,66 @@ function carica() {
   }
   return registro;
 }
-function salva() {
-  try { localStorage.setItem(chiave, JSON.stringify(dati)); }
-  catch { $("esito").textContent += " Dati disponibili solo in questa sessione."; }
+const archivio = new Promise((resolve, reject) => {
+  const apertura = indexedDB.open("xmasdev.registri", 1);
+  apertura.onupgradeneeded = () => apertura.result.createObjectStore("registri");
+  apertura.onsuccess = () => {
+    const db = apertura.result;
+    db.onversionchange = () => db.close();
+    resolve(db);
+  };
+  apertura.onerror = () => reject(apertura.error);
+}).catch(() => null);
+let canale;
+try { canale = new BroadcastChannel(chiave); } catch { /* Il ritorno alla pagina rilegge comunque il registro. */ }
+let coda = Promise.resolve();
+
+function sincronizza(modifica) {
+  // Una transazione readwrite serializza lettura e scrittura anche fra schede.
+  // La coda conserva l’ordine dei clic anche quando il browser nega lo storage.
+  coda = coda.then(async () => {
+    const db = await archivio;
+    try {
+      if (!db) throw new Error("Archivio non disponibile");
+      const aggiornati = await new Promise((resolve, reject) => {
+        const tx = db.transaction("registri", modifica ? "readwrite" : "readonly");
+        const store = tx.objectStore("registri");
+        const get = store.get(chiave);
+        let registro;
+        get.onsuccess = () => {
+          registro = get.result === undefined ? caricaPrecedente() : Object.assign(Object.create(null), get.result);
+          for (const inAttesa of modificheInAttesa) inAttesa(registro);
+          if (modifica) {
+            modifica(registro);
+            store.put(registro, chiave);
+          }
+        };
+        tx.oncomplete = () => resolve(registro);
+        tx.onabort = () => reject(tx.error);
+      });
+      dati = aggiornati;
+      if (modifica) {
+        modificheInAttesa.length = 0;
+        try { canale?.postMessage("aggiornato"); } catch { /* Il salvataggio è già confermato. */ }
+      }
+    } catch {
+      if (modifica) {
+        modifica(dati);
+        modificheInAttesa.push(modifica);
+      }
+    }
+    mostra();
+  });
+  return coda;
 }
+function esito(messaggio) {
+  $("esito").textContent = messaggio + (modificheInAttesa.length ? " Dati disponibili solo in questa sessione." : "");
+}
+if (canale) canale.onmessage = () => sincronizza();
+window.addEventListener("pageshow", () => sincronizza());
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") sincronizza();
+});
 function voce(testo) {
   const li = document.createElement("li");
   li.textContent = testo;
@@ -48,7 +104,10 @@ function mostra() {
   const azioni = document.createDocumentFragment();
   for (const gesto of gesti) azioni.append(voce(gesto));
   $("azioni").replaceChildren(azioni);
-  if (!gesti.length) $("azioni").append(voce("Nessuna buona azione registrata."));
+  if (!gesti.length) {
+    const invito = !nome && nomi.length ? "Scrivi il nome per rivedere i gesti, oppure calcola la lista." : "Nessuna buona azione registrata.";
+    $("azioni").append(voce(invito));
+  }
   for (const lista of ["buoni","cattivi"]) {
     const righe = valutato ? nomi.filter(n => dati[n].length && listaPer(dati[n].length, corretta) === lista)
       .map(n => voce(n + " Â· " + dati[n].length + (dati[n].length === 1 ? " buona azione" : " buone azioni"))) : [];
@@ -62,7 +121,7 @@ for (const id of ["gesto", "bambino"]) {
   $(id).addEventListener("input", () => $(id).setCustomValidity(""));
 }
 $("bambino").oninput = () => { $("esito").textContent = ""; mostra(); };
-$("registro").onsubmit = e => {
+$("registro").onsubmit = async e => {
   e.preventDefault();
   const nome = $("bambino").value.trim();
   const gesto = $("gesto").value.trim();
@@ -73,19 +132,30 @@ $("registro").onsubmit = e => {
     return;
   }
   $("bambino").value = nome;
-  (dati[nome] ??= []).push(gesto);
   $("gesto").value = "";
   $("gesto").focus();
+  await sincronizza(registro => {
+    (registro[nome] ??= []).push(gesto);
+  });
   valutato = false;
-  $("esito").textContent = "Buona azione registrata. Puoi calcolare la lista.";
-  salva(); mostra();
+  esito("Buona azione registrata. Puoi calcolare la lista.");
+  mostra();
 };
-$("calcola").onclick = () => { valutato = true; $("esito").textContent = "Calcolo completato."; mostra(); };
-$("reset").onclick = () => {
-  if (corretta && Object.keys(dati).length && !confirm("Vuoi cancellare le buone azioni salvate su questo dispositivo?")) return;
-  dati = Object.create(null); valutato = false; $("registro").reset();
+$("calcola").onclick = () => {
+  valutato = true;
+  mostra();
+  esito($("segnala").hidden ? "Calcolo completato." : "Calcolo completato. Puoi segnalare il problema sotto le liste.");
+};
+$("reset").onclick = async () => {
+  const azzera = registro => {
+    for (const nome of Object.keys(registro)) delete registro[nome];
+  };
+  if (corretta && !confirm("Vuoi cancellare le buone azioni salvate su questo dispositivo?")) return;
+  await sincronizza(azzera);
+  valutato = false;
+  $("registro").reset();
   $("gesto").setCustomValidity(""); $("bambino").setCustomValidity("");
-  $("esito").textContent = "Registro ripristinato."; salva(); mostra();
+  esito("Registro ripristinato."); mostra();
 };
 $("prepara").onclick = () => {
   const n = $("bambino").value.trim();
@@ -95,5 +165,6 @@ $("prepara").onclick = () => {
   if (urlReport) URL.revokeObjectURL(urlReport);
   urlReport = URL.createObjectURL(new Blob([report], {type:"text/plain;charset=utf-8"}));
   $("scarica").href = urlReport; $("rapporto").hidden = false;
+  $("scarica").focus();
 };
-mostra();
+sincronizza();
