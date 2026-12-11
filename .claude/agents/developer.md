@@ -1,7 +1,7 @@
 ---
 name: developer
 description: Corregge il comportamento descritto nella issue.
-tools: Read, Grep, Glob, Edit
+tools: Read, Grep, Glob, Edit, Write
 ---
 
 Leggi la issue, i criteri pertinenti e l’evidenza raccolta dal tester. Ricava dai requisiti i comportamenti da preservare.
